@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hematology Clinical Quiz — MPAS 602</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ee;
+  --card: #ffffff;
+  --text: #1a1a1a;
+  --muted: #6b6560;
+  --border: #e0dbd4;
+  --correct-bg: #edf7f1;
+  --correct-border: #2d8a5e;
+  --correct-text: #1a5c3a;
+  --wrong-bg: #fdf0ed;
+  --wrong-border: #c85a3a;
+  --wrong-text: #7a2a15;
+  --accent: #c85a3a;
+  --accent-light: #fdf0ed;
+  --pill-bg: #1a1a1a;
+  --pill-text: #f5f2ee;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 0;
+}
+.header {
+  background: var(--text);
+  color: var(--bg);
+  padding: 2rem 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.header-left h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.header-left p {
+  font-size: 13px;
+  opacity: 0.6;
+  margin-top: 4px;
+  font-weight: 300;
+}
+.header-right {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+.stat { text-align: right; }
+.stat-val { font-family: 'DM Serif Display', serif; font-size: 2rem; line-height: 1; }
+.stat-label { font-size: 11px; opacity: 0.5; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+.progress-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.15);
+  width: 100%;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+.main { max-width: 780px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+.q-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.25rem;
+}
+.q-badge {
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.q-counter { font-size: 13px; color: var(--muted); }
+.vignette {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
+  line-height: 1.75;
+  font-size: 15px;
+}
+.vignette-text { margin-bottom: 1rem; }
+.labs {
+  background: #f9f7f4;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  padding: 0.85rem 1rem;
+  font-size: 13.5px;
+  line-height: 1.8;
+  font-family: 'DM Sans', monospace;
+  margin-bottom: 1rem;
+}
+.labs-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.stem {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.25rem; }
+.opt {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  font-size: 14.5px;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: border-color 0.15s, background 0.15s;
+  line-height: 1.55;
+}
+.opt:hover:not(:disabled) { border-color: #bbb; background: #fafaf9; }
+.opt:disabled { cursor: default; }
+.opt-letter {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.opt.correct { border-color: var(--correct-border); background: var(--correct-bg); color: var(--correct-text); }
+.opt.correct .opt-letter { background: var(--correct-border); border-color: var(--correct-border); color: white; }
+.opt.wrong { border-color: var(--wrong-border); background: var(--wrong-bg); color: var(--wrong-text); }
+.opt.wrong .opt-letter { background: var(--wrong-border); border-color: var(--wrong-border); color: white; }
+.feedback {
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 1.25rem;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback.correct { background: var(--correct-bg); border: 1px solid var(--correct-border); color: var(--correct-text); }
+.feedback.wrong { background: var(--wrong-bg); border: 1px solid var(--wrong-border); color: var(--wrong-text); }
+.feedback strong { font-weight: 500; }
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.btn {
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 1.5rem;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  letter-spacing: 0.01em;
+}
+.btn:hover { opacity: 0.82; }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover { background: var(--card); }
+.skip-btn { font-size: 13px; color: var(--muted); background: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; padding: 0; }
+.skip-btn:hover { color: var(--text); }
+
+/* Results screen */
+.results { max-width: 780px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+.results-hero { text-align: center; padding: 2rem 0 2.5rem; }
+.results-score {
+  font-family: 'DM Serif Display', serif;
+  font-size: 6rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.results-msg { font-size: 18px; color: var(--muted); margin-top: 0.5rem; font-weight: 300; }
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 2rem;
+}
+.results-stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  text-align: center;
+}
+.results-stat-val { font-family: 'DM Serif Display', serif; font-size: 2.25rem; line-height: 1; }
+.results-stat-label { font-size: 12px; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+.wrong-section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+  font-weight: 400;
+}
+.wrong-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 12px;
+}
+.wrong-item-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0.75rem;
+}
+.wrong-tag {
+  background: var(--wrong-bg);
+  color: var(--wrong-text);
+  border: 1px solid var(--wrong-border);
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.q-num-tag { font-size: 12px; color: var(--muted); }
+.wrong-stem { font-size: 14px; font-weight: 500; margin-bottom: 0.6rem; line-height: 1.5; }
+.wrong-detail { font-size: 13.5px; line-height: 1.6; }
+.wrong-detail .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-top: 6px; margin-bottom: 2px; }
+.chosen-text { color: var(--wrong-text); }
+.correct-text { color: var(--correct-text); font-weight: 500; }
+.results-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2rem; padding-bottom: 2rem; }
+.perfect-msg {
+  background: var(--correct-bg);
+  border: 1px solid var(--correct-border);
+  color: var(--correct-text);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  font-size: 14px;
+  margin-bottom: 1.5rem;
+}
+
+/* Start screen */
+.start-screen { max-width: 580px; margin: 4rem auto; padding: 0 1.5rem; }
+.start-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2.5rem;
+}
+.start-title { font-family: 'DM Serif Display', serif; font-size: 1.75rem; font-weight: 400; margin-bottom: 0.5rem; }
+.start-sub { font-size: 14px; color: var(--muted); margin-bottom: 1.75rem; line-height: 1.6; }
+.start-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+.mode-opt {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mode-opt:hover { border-color: #bbb; background: #fafaf9; }
+.mode-opt.selected { border-color: var(--text); background: #f9f7f4; }
+.mode-dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+.mode-opt.selected .mode-dot { background: var(--text); border-color: var(--text); }
+.mode-opt.selected .mode-dot::after { content: ''; width: 6px; height: 6px; background: white; border-radius: 50%; display: block; }
+.mode-text-main { font-size: 14px; font-weight: 500; }
+.mode-text-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+</style>
+</head>
+<body>
+
+<div id="start-view">
+  <div class="header">
+    <div class="header-left">
+      <h1>Hematology<br>Clinical Quiz</h1>
+      <p>MPAS 602 — 30 board-style questions</p>
+    </div>
+  </div>
+  <div class="start-screen">
+    <div class="start-card">
+      <div class="start-title">Ready to test your knowledge?</div>
+      <div class="start-sub">30 clinical vignette-style questions covering CBC interpretation, RBC morphology, anemia workup, iron studies, and more. Your wrong answers will be reviewed at the end — your score is yours alone.</div>
+      <div class="start-options">
+        <div class="mode-opt selected" onclick="selectMode(this,'all')" data-mode="all">
+          <div class="mode-dot"></div>
+          <div>
+            <div class="mode-text-main">All 30 questions</div>
+            <div class="mode-text-sub">Full exam — in order</div>
+          </div>
+        </div>
+        <div class="mode-opt" onclick="selectMode(this,'random20')" data-mode="random20">
+          <div class="mode-dot"></div>
+          <div>
+            <div class="mode-text-main">Random 20</div>
+            <div class="mode-text-sub">Randomized subset — good for quick review</div>
+          </div>
+        </div>
+        <div class="mode-opt" onclick="selectMode(this,'random10')" data-mode="random10">
+          <div class="mode-dot"></div>
+          <div>
+            <div class="mode-text-main">Quick 10</div>
+            <div class="mode-text-sub">Fast practice round</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn" onclick="beginQuiz()" style="width:100%;padding:0.8rem">Begin quiz →</button>
+    </div>
+  </div>
+</div>
+
+<div id="quiz-view" style="display:none">
+  <div class="header">
+    <div class="header-left">
+      <h1>Hematology<br>Clinical Quiz</h1>
+      <p>MPAS 602</p>
+    </div>
+    <div class="header-right">
+      <div class="stat"><div class="stat-val" id="h-correct">0</div><div class="stat-label">Correct</div></div>
+      <div class="stat"><div class="stat-val" id="h-wrong">0</div><div class="stat-label">Wrong</div></div>
+      <div class="stat"><div class="stat-val" id="h-remain" style="opacity:0.45">30</div><div class="stat-label">Left</div></div>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+  <div class="main" id="quiz-main"></div>
+</div>
+
+<div id="results-view" style="display:none">
+  <div class="header">
+    <div class="header-left">
+      <h1>Results</h1>
+      <p>MPAS 602 — Hematology Clinical Quiz</p>
+    </div>
+  </div>
+  <div class="results" id="results-main"></div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    n:1,
+    vignette:"A 34-year-old female presents with a six-month history of worsening fatigue and dyspnea on exertion. She reports having very heavy menstrual cycles lasting 7–8 days. Physical examination is notable for pale conjunctiva and palmar pallor.",
+    labs:["Hemoglobin: 9.2 g/dL (Normal: 12.0–16.0 g/dL)","Hematocrit: 28% (Normal: 37–47%)","MCV: 72 fL (Normal: 80–100 fL)","RDW: 16.5% (Normal: 11.5–14.5%)"],
+    stem:"Which of the following is the most likely underlying mechanism for her anemia?",
+    opts:["Increased destruction of erythrocytes in the spleen","Decreased trophic hormone stimulation of the marrow","Nutrient deficiency due to chronic blood loss","Impaired DNA synthesis in the erythroblast","Premature release of immature RBCs from the bone marrow"],
+    answer:2,
+    explanation:"This patient has iron deficiency anemia from chronic blood loss (heavy periods). The microcytic (MCV 72), hypochromic picture with elevated RDW points to iron deficiency — the body lacks the iron needed to make hemoglobin, a nutrient lost chronically through hemorrhage. Impaired DNA synthesis (D) causes macrocytosis (B12/folate deficiency), not microcytosis."
+  },
+  {
+    n:2,
+    vignette:"A 62-year-old male with a history of Stage 4 Chronic Kidney Disease presents for routine follow-up. He reports gradual onset of fatigue but denies any GI bleeding or dietary changes. Physical exam reveals mild skin pallor and no hepatosplenomegaly.",
+    labs:["Hemoglobin: 10.1 g/dL (Normal: 14.0–17.5 g/dL)","MCV: 89 fL (Normal: 80–100 fL)","Reticulocyte Count: 0.4% (Normal: 0.5–1.5%)"],
+    stem:"What is the most appropriate next step in the diagnostic workup for this patient?",
+    opts:["Order serum Vitamin B12 and folate levels","Evaluate for decreased trophic hormone (EPO) stimulation","Perform a Direct Antiglobulin (Coombs) Test","Order a hemoglobin electrophoresis","Screen for occult GI blood loss via stool testing"],
+    answer:1,
+    explanation:"CKD causes anemia of chronic kidney disease primarily via decreased EPO production. The normocytic anemia, low reticulocyte count (hypoproliferative marrow), and clinical context all point to inadequate EPO stimulation. Checking EPO levels and evaluating EPO production is the logical next step given his established CKD Stage 4."
+  },
+  {
+    n:3,
+    vignette:"A 45-year-old male is brought to the ED immediately following a high-speed motor vehicle accident with a large, actively bleeding femoral laceration. He is tachycardic (HR 120 bpm) and hypotensive (BP 95/60 mmHg). An immediate CBC is drawn upon arrival.",
+    labs:["Hemoglobin: 14.5 g/dL (Normal: 14.0–17.5 g/dL)","Hematocrit: 42% (Normal: 42–52%)","MCV: 90 fL (Normal: 80–100 fL)"],
+    stem:"Which statement best explains these initial lab results?",
+    opts:["The patient has a high red cell mass that is compensating for the loss","The heart's increased stroke volume is maintaining the hemoglobin concentration","RBC indices are concentrations and will only show a decrease after volume repletion","The bone marrow has already increased erythropoiesis to maintain homeostasis","Erythropoietin levels have surged to prevent a drop in the hemoglobin"],
+    answer:2,
+    explanation:"This is a critical concept: CBC values (Hgb, Hct) are CONCENTRATIONS, not absolute counts. In acute hemorrhage, whole blood is lost — both cells and plasma are lost proportionally. The concentration doesn't change until IV fluids dilute the remaining blood. This is why a patient can be critically anemic clinically but show normal labs immediately after acute blood loss."
+  },
+  {
+    n:4,
+    vignette:"A 22-year-old patient of Mediterranean descent presents for a pre-employment physical. She is asymptomatic. A screening CBC shows a mild anemia with significant microcytosis.",
+    labs:["Hemoglobin: 11.2 g/dL (Normal: 12.0–16.0 g/dL)","MCV: 64 fL (Normal: 80–100 fL)","Serum Iron: 80 mcg/dL (Normal: 50–170 mcg/dL)","Ferritin: 95 ng/mL (Normal: 10–120 ng/mL)","Peripheral Smear: Numerous target cells"],
+    stem:"What is the most likely diagnosis?",
+    opts:["Iron deficiency anemia","Thalassemia minor","Sideroblastic anemia","Vitamin B12 deficiency","Anemia of chronic disease"],
+    answer:1,
+    explanation:"Thalassemia minor (trait) is the answer: Mediterranean descent, asymptomatic, significant microcytosis disproportionate to the degree of anemia, normal iron studies, and target cells on smear. In iron deficiency (A), iron and ferritin would be low. The combination of normal iron stores with a microcytic picture and Mediterranean ancestry is classic thalassemia trait."
+  },
+  {
+    n:5,
+    vignette:"A 72-year-old male with a history of alcohol use disorder presents with paresthesia in his lower extremities and worsening balance. He appears pale and has a smooth, red tongue. A CBC is ordered.",
+    labs:["Hemoglobin: 9.8 g/dL (Normal: 14.0–17.5 g/dL)","MCV: 115 fL (Normal: 80–100 fL)","Peripheral Smear: Neutrophils with 6–7 nuclear lobes (hypersegmented)"],
+    stem:"Which physiological process is most likely impaired in this patient?",
+    opts:["Heme group accumulation and iron binding","Maturation of proerythroblasts via EPO stimulation","Proliferation of erythroblasts due to impaired DNA synthesis","Intracellular RNA degradation in the reticulocyte","Lipid deposition on the red blood cell membrane"],
+    answer:2,
+    explanation:"The macrocytic anemia (MCV 115), hypersegmented neutrophils, neurological symptoms (subacute combined degeneration), and glossitis point to B12 deficiency — classic in alcoholism. B12 and folate are required for DNA synthesis in rapidly dividing cells like erythroblasts. Without adequate DNA synthesis, cells enlarge but cannot divide properly, producing the large oval macrocytes seen."
+  },
+  {
+    n:6,
+    vignette:"A medical student is reviewing a CBC and notices an RDW (Red Cell Distribution Width) of 18.2% (Normal: 11.5–14.5%).",
+    labs:[],
+    stem:"Which of the following clinical terms best describes this finding?",
+    opts:["Poikilocytosis","Polychromasia","Hypochromia","Anisocytosis","Erythrocytosis"],
+    answer:3,
+    explanation:"RDW measures variation in RBC size — an elevated RDW means RBCs are varying significantly in size, which is called anisocytosis. Poikilocytosis = variation in shape. Polychromasia = increased reticulocytes (bluish tinge). Hypochromia = pale RBCs from low Hgb. Erythrocytosis = increased RBC count. RDW is specifically the quantitative measure of anisocytosis."
+  },
+  {
+    n:7,
+    vignette:"You are evaluating a 28-year-old female for fatigue. You calculate her Reticulocyte Index (RI). Her Hematocrit is 20% (Normal used for calculation: 40%) and her reported Reticulocyte Count is 6.0%.",
+    labs:[],
+    stem:"What is her calculated Reticulocyte Index, and how should it be interpreted?",
+    opts:["RI = 1.5; Inadequate bone marrow response","RI = 3.0; Adequate bone marrow response","RI = 6.0; Adequate bone marrow response","RI = 12.0; Hyper-regenerative bone marrow response","RI = 3.0; Inadequate bone marrow response"],
+    answer:1,
+    explanation:"RI = Reticulocyte % × (Patient Hct / Normal Hct) × (1 / maturation factor). Simplified: RI = 6.0 × (20/40) = 6.0 × 0.5 = 3.0. An RI ≥ 2 indicates an adequate bone marrow response (the marrow is working). An RI < 2 indicates inadequate/hypoproliferative response. This patient's RI of 3.0 means her marrow is responding appropriately to her severe anemia."
+  },
+  {
+    n:8,
+    vignette:"A 55-year-old patient presents with sudden onset of dark urine and scleral icterus. You suspect a hemolytic process and order several laboratory tests.",
+    labs:["Hemoglobin: 10.2 g/dL (Normal: 12.0–16.0 g/dL)","Reticulocyte Count: 4.5% (Normal: 0.5–1.5%)"],
+    stem:"Which additional lab finding would most strongly support a diagnosis of hemolysis?",
+    opts:["Increased Haptoglobin","Decreased Indirect Bilirubin","Increased Lactate Dehydrogenase (LDH)","Decreased Total Iron Binding Capacity (TIBC)","Decreased Mean Platelet Volume (MPV)"],
+    answer:2,
+    explanation:"In hemolysis, RBCs are destroyed, releasing intracellular contents: LDH (increased), indirect bilirubin (increased from heme breakdown — causing jaundice), and hemoglobin into plasma (hemoglobinuria = dark urine). Haptoglobin DECREASES (it binds free Hgb and is consumed). Increased LDH is a strong marker of cellular destruction/hemolysis."
+  },
+  {
+    n:9,
+    vignette:"A 19-year-old male presents with a fever and sore throat. Physical exam reveals a red pharynx and mild cervical lymphadenopathy. A CBC with differential is performed.",
+    labs:["WBC: 15.5 × 10³/µL (Normal: 4.5–11.0 × 10³/µL)","Differential: 75% Segs, 10% Bands (Normal Bands: 0–5%)"],
+    stem:"Which of the following terms correctly identifies the presence of increased immature neutrophils in this patient?",
+    opts:["Right Shift","Leukopenia","Left Shift","Poikilocytosis","Polychromasia"],
+    answer:2,
+    explanation:"A 'Left Shift' means the bone marrow is releasing immature neutrophils (bands) into circulation because demand is high — classically seen in acute bacterial infection. When bands > 5% on differential, it suggests the body is rapidly mobilizing all available neutrophils including immature forms. Right Shift = hypersegmented neutrophils (B12/folate deficiency). Leukopenia = low WBC."
+  },
+  {
+    n:10,
+    vignette:"A 68-year-old female with a history of long-standing Rheumatoid Arthritis presents with fatigue. Her chronic condition is currently flaring. Physical exam is negative for bleeding or jaundice.",
+    labs:["Hemoglobin: 10.5 g/dL (Normal: 12.0–16.0 g/dL)","MCV: 84 fL (Normal: 80–100 fL)","Serum Iron: 40 mcg/dL (Normal: 50–170 mcg/dL)","TIBC: 210 mcg/dL (Normal: 250–450 mcg/dL)","Ferritin: 180 ng/mL (Normal: 10–120 ng/mL)"],
+    stem:"What is the most likely diagnosis?",
+    opts:["Iron Deficiency Anemia","Anemia of Chronic Disease/Inflammation","Alpha Thalassemia Minor","B12 Deficiency Anemia","Aplastic Anemia"],
+    answer:1,
+    explanation:"Anemia of chronic disease (ACD): normocytic anemia in the setting of chronic inflammation (RA flare). Key distinguishing labs from iron deficiency: LOW serum iron (iron sequestered by macrophages), LOW TIBC (opposite of IDA where TIBC is elevated), and HIGH ferritin (acute phase reactant elevated in inflammation). In IDA, ferritin is low and TIBC is high."
+  },
+  {
+    n:11,
+    vignette:"During the evaluation of a patient with suspected malabsorption, you review the nutrients required for normal erythropoiesis.",
+    labs:[],
+    stem:"Which nutrient is specifically responsible for the actual binding of oxygen (O₂) to the hemoglobin molecule?",
+    opts:["Folic acid","Vitamin B12","Erythropoietin","Iron (Fe²⁺)","Intrinsic factor"],
+    answer:3,
+    explanation:"Oxygen binds directly to the iron (Fe²⁺) within the heme group of hemoglobin — specifically to the ferrous iron atom at the center of each porphyrin ring. Each hemoglobin molecule has 4 heme groups, each with one Fe²⁺, allowing it to carry 4 O₂ molecules. Folic acid and B12 are needed for DNA synthesis/RBC production, not O₂ binding."
+  },
+  {
+    n:12,
+    vignette:"A patient's peripheral blood smear shows many 'mouth-like' deformities in the red blood cells.",
+    labs:[],
+    stem:"Which of the following terms best describes this specific morphology?",
+    opts:["Acanthocyte","Echinocyte","Stomatocyte","Schistocyte","Target cell"],
+    answer:2,
+    explanation:"Stomatocyte derives from 'stoma' (Greek: mouth) — these RBCs have a central slit or mouth-like pale area instead of the normal round central pallor. Associated with hereditary stomatocytosis and liver disease/alcoholism. Acanthocyte = irregular spicules. Echinocyte = regular short spicules. Schistocyte = fragmented. Target cell = concentric circles (bulls-eye)."
+  },
+  {
+    n:13,
+    vignette:"A 30-year-old male presents with petechiae on his lower extremities and mucosal bleeding. A CBC is ordered.",
+    labs:["Platelets: 15 × 10³/µL (Normal: 150–450 × 10³/µL)","MPV: 13.2 fL (Normal: 7.5–11.5 fL)"],
+    stem:"How should the Mean Platelet Volume (MPV) be interpreted in this clinical context?",
+    opts:["It indicates a failure of the bone marrow to produce platelets","It suggests increased platelet production, typically seen in response to destruction","It is an artifact of the patient's underlying anemia","It indicates the platelets are being abnormally sequestered in the spleen","It reflects the presence of old, dying platelets in the circulation"],
+    answer:1,
+    explanation:"Elevated MPV means platelets are LARGE. Young/newly produced platelets are larger. When platelets are being destroyed (as in ITP), the bone marrow compensates by producing more platelets rapidly — these young platelets are larger, elevating the MPV. This is the opposite of aplastic anemia where MPV would be low/normal due to decreased production. Elevated MPV + low count = destruction > production."
+  },
+  {
+    n:14,
+    vignette:"A patient with anemia undergoes a Direct Antiglobulin Test (DAT/Coombs). The result is reported as 'Positive.'",
+    labs:[],
+    stem:"This finding is most commonly associated with which of the following?",
+    opts:["Iron deficiency due to chronic occult blood loss","Thalassemia major","Drug sensitization from a cephalosporin","Chronic Kidney Disease","Vitamin B12 deficiency"],
+    answer:2,
+    explanation:"The DAT (Direct Coombs Test) detects antibodies or complement already coating the patient's RBCs. A positive result indicates immune-mediated hemolysis — caused by autoimmune hemolytic anemia, transfusion reactions, or DRUG sensitization (penicillins, cephalosporins are classic). Drugs can coat RBCs acting as haptens, triggering antibody formation. Iron deficiency, CKD, and B12 deficiency are NOT immune-mediated."
+  },
+  {
+    n:15,
+    vignette:"A 60-year-old male presents for follow-up of anemia. His MCV is 108 fL (Normal: 80–100 fL). His peripheral smear shows large, oval RBCs but no hypersegmented neutrophils. He has a significant history of daily alcohol consumption.",
+    labs:[],
+    stem:"What is the most likely cause of his macrocytosis?",
+    opts:["Intrinsic factor deficiency","Iron overload from liver disease","Folate deficiency secondary to alcohol abuse","Lipid deposits on the RBC membrane increasing surface area","Premature release of reticulocytes from the marrow"],
+    answer:3,
+    explanation:"Alcohol causes macrocytosis via DIRECT toxic effect on the bone marrow AND via folate deficiency (alcoholics have poor diet + alcohol interferes with folate metabolism). The absence of hypersegmented neutrophils makes pure B12 deficiency less likely, but folate deficiency is strongly tied to alcohol use. Alcohol also directly increases RBC membrane lipids (D is partially true but not the primary mechanism)."
+  },
+  {
+    n:16,
+    vignette:"You are selecting laboratory tests to evaluate a patient's total body iron stores.",
+    labs:[],
+    stem:"Which of the following lab values is considered the most specific and reliable non-invasive indicator of total-body iron status?",
+    opts:["Serum Iron","Total Iron Binding Capacity (TIBC)","Transferrin Saturation","Serum Ferritin","Hemoglobin concentration"],
+    answer:3,
+    explanation:"Serum Ferritin is the best non-invasive marker of total body iron stores. Ferritin is the storage form of iron; its serum level correlates directly with stored iron. Caveat: Ferritin is also an acute phase reactant — it can be falsely elevated in inflammation/infection even when iron stores are actually low (masking iron deficiency in chronic disease). Serum iron fluctuates daily and after meals."
+  },
+  {
+    n:17,
+    vignette:"A 10-year-old child of African descent is being evaluated for acute joint pain and fatigue. The peripheral smear shows 'bipolar spiculated' red blood cells.",
+    labs:[],
+    stem:"Which condition is most likely?",
+    opts:["Hereditary Spherocytosis","Thalassemia Major","Sickle Cell Disease","Myelofibrosis","DIC (Disseminated Intravascular Coagulation)"],
+    answer:2,
+    explanation:"Bipolar spiculated RBCs = sickle cells. Sickle cell disease predominantly affects individuals of African descent. Clinical features: vaso-occlusive pain crises (acute joint pain), hemolytic anemia, fatigue. The morphology term is key: sickle cells are specifically described as bipolar (pointed at both ends). Tear drop cells = myelofibrosis. Schistocytes (fragmented, bi/tripolar) = DIC."
+  },
+  {
+    n:18,
+    vignette:"A 25-year-old female with a known history of severe hemorrhage following trauma is now stable. Her follow-up CBC shows an MCV of 102 fL (Normal: 80–100 fL) and a Reticulocyte count of 5.0% (Normal: 0.5–1.5%).",
+    labs:[],
+    stem:"What is the most likely cause of her elevated MCV?",
+    opts:["Co-existing B12 deficiency","Reticulocytosis (reticulocytes are larger than mature RBCs)","Chronic liver disease from the trauma","Impaired DNA synthesis from blood loss","Development of myelodysplastic syndrome"],
+    answer:1,
+    explanation:"Reticulocytes are larger than mature RBCs. When the bone marrow is responding vigorously to blood loss (reticulocyte count 5%), the high proportion of large reticulocytes in the blood raises the average MCV — this is called 'spurious macrocytosis' from reticulocytosis. It's a compensatory, physiologic finding. The context (recent hemorrhage + high retic count) makes B12 deficiency unlikely."
+  },
+  {
+    n:19,
+    vignette:"You are counseling a patient about what factors affect normal hemoglobin reference ranges.",
+    labs:[],
+    stem:"Which of the following factors would most likely cause a physiologic increase in a patient's normal hemoglobin reference range?",
+    opts:["Living at a high altitude","Early pregnancy","Mediterranean ethnicity","Female sex","Advancing age in the elderly"],
+    answer:0,
+    explanation:"At high altitude, the partial pressure of O₂ is lower, causing relative tissue hypoxia. The kidney senses this and increases EPO secretion, stimulating more RBC production — raising hemoglobin and hematocrit. This is physiologic polycythemia. Conversely: pregnancy DECREASES Hgb (dilutional effect), female sex has lower normal ranges, and aging can decrease Hgb."
+  },
+  {
+    n:20,
+    vignette:"A 50-year-old male is being treated for a skin infection with Penicillin. Three days later, he presents with new-onset jaundice and dark urine. You suspect autoimmune hemolytic anemia.",
+    labs:[],
+    stem:"Which test should you order next to confirm the presence of antibodies on the surface of his RBCs?",
+    opts:["Osmotic Fragility Test","Hemoglobin Electrophoresis","Direct Antiglobulin Test (DAT)","Serum Ferritin level","Reticulocyte Index"],
+    answer:2,
+    explanation:"The Direct Antiglobulin Test (DAT/Direct Coombs) detects IgG antibodies or complement (C3d) already bound to the patient's RBC surface. Drug-induced hemolysis (penicillin is the classic example) causes drug-antibody complexes to coat RBCs, flagging them for destruction. A positive DAT in this context confirms immune-mediated hemolysis. Hemoglobin electrophoresis tests for hemoglobin variants, not antibodies."
+  },
+  {
+    n:21,
+    vignette:"A patient's labs show a Hemoglobin of 8.0 g/dL (Normal: 14.0–17.5 g/dL) and a Reticulocyte Count of 0.2% (Normal: 0.5–1.5%).",
+    labs:[],
+    stem:"According to the kinetic approach to anemia, this patient is suffering from:",
+    opts:["Increased RBC destruction","Acute blood loss","Decreased RBC production","Hyper-regenerative marrow response","Hemodilution"],
+    answer:2,
+    explanation:"The kinetic approach categorizes anemia by mechanism: (1) Decreased production — low reticulocyte count (< 0.5%), (2) Increased destruction/blood loss — high reticulocyte count (> 1.5%). This patient has a VERY low reticulocyte count (0.2%) with significant anemia, indicating the bone marrow is NOT adequately producing RBCs — pointing to a hypoproliferative/production defect (aplasia, CKD, infiltration)."
+  },
+  {
+    n:22,
+    vignette:"A peripheral blood smear reveals fragmented, bi- or tripolar spiculated RBCs.",
+    labs:[],
+    stem:"Which clinical term and associated condition are correct?",
+    opts:["Target cells; Thalassemia","Schistocytes; DIC (Disseminated Intravascular Coagulation)","Echinocytes; Uremia","Spherocytes; Hereditary Spherocytosis","Tear drop cells; Myelofibrosis"],
+    answer:1,
+    explanation:"Fragmented, bi- or tripolar spiculated RBCs = Schistocytes, caused by mechanical shearing of RBCs in the microvasculature — classically seen in DIC, TTP, HUS, and mechanical heart valves. All other pairings are also correct associations worth knowing: Target cells = Thalassemia/liver disease; Echinocytes = Uremia; Spherocytes = Hereditary spherocytosis/autoimmune hemolysis; Tear drops = Myelofibrosis."
+  },
+  {
+    n:23,
+    vignette:"You are reviewing iron metabolism with a medical student.",
+    labs:[],
+    stem:"Which molecule is responsible for carrying iron from the duodenum to the bone marrow?",
+    opts:["Ferritin","Intrinsic Factor","Transferrin","Haptoglobin","Bilirubin"],
+    answer:2,
+    explanation:"Transferrin is the plasma transport protein for iron — it picks up iron from intestinal enterocytes after absorption and delivers it to the bone marrow for erythropoiesis, and to the liver for storage as ferritin. Ferritin = storage form. Haptoglobin = binds free hemoglobin from hemolysis. Intrinsic Factor = binds B12 for absorption in the terminal ileum. Bilirubin = heme degradation product."
+  },
+  {
+    n:24,
+    vignette:"An elderly patient presents with fatigue and a CBC shows a normocytic, normochromic anemia. A review of the patient's record shows they have been hospitalized for 10 days with frequent laboratory draws.",
+    labs:[],
+    stem:"Which mechanism of anemia is most likely?",
+    opts:["Nutrient deficiency","Hemolysis","Iatrogenic blood loss","Bone marrow infiltration","Inherited disorder"],
+    answer:2,
+    explanation:"Iatrogenic (physician-caused) blood loss from frequent phlebotomy is a well-recognized cause of anemia in hospitalized patients. Hospitalized patients can have dozens of blood draws over days, cumulatively losing significant blood volume. The normocytic picture and clinical context (no evidence of hemolysis, no nutritional history, not an acute illness trigger) make iatrogenic loss most likely."
+  },
+  {
+    n:25,
+    vignette:"A patient presents with mild jaundice and a palpable spleen. You order an 'Osmotic Fragility Test.'",
+    labs:[],
+    stem:"This test is most commonly used in the diagnostic workup of:",
+    opts:["Sickle Cell Disease","Iron Deficiency Anemia","Hereditary Spherocytosis","Vitamin B12 deficiency","Aplastic Anemia"],
+    answer:2,
+    explanation:"The Osmotic Fragility Test measures how well RBCs can withstand a hypotonic environment. Spherocytes (which lack normal membrane flexibility and biconcave shape) lyse more easily in hypotonic solution — making this test specifically useful for diagnosing Hereditary Spherocytosis. Clinical presentation: jaundice (hemolysis) + splenomegaly (from RBC destruction) = classic Hereditary Spherocytosis."
+  },
+  {
+    n:26,
+    vignette:"A healthy 30-year-old female has a steady-state red cell mass.",
+    labs:[],
+    stem:"According to the kinetic approach, what percentage of her red cell mass is produced and destroyed by her body on a daily basis?",
+    opts:["0.1%","1%","5%","10%","15%"],
+    answer:1,
+    explanation:"In steady state, RBC production equals RBC destruction. RBCs have a lifespan of approximately 120 days. Therefore, 1/120 of the RBC mass (~1%) is produced and destroyed each day to maintain equilibrium. This is why the reticulocyte count in a healthy individual is approximately 1% — reflecting daily RBC replacement. Understanding this baseline helps interpret reticulocyte counts in disease."
+  },
+  {
+    n:27,
+    vignette:"A 40-year-old male has been diagnosed with iron-deficiency anemia.",
+    labs:[],
+    stem:"Which of the following sets of iron studies would be most characteristic for this patient?",
+    opts:["Low Iron, Low TIBC, High Ferritin","Low Iron, High TIBC, Low Ferritin","High Iron, Low TIBC, High Ferritin","Normal Iron, Normal TIBC, Low Ferritin","Low Iron, Normal TIBC, Normal Ferritin"],
+    answer:1,
+    explanation:"Classic iron deficiency pattern: LOW serum iron (depleted stores), HIGH TIBC (transferrin upregulated — trying to capture every available iron molecule), LOW ferritin (storage iron depleted — ferritin is the most sensitive early marker). Compare to ACD: LOW iron, LOW TIBC, HIGH ferritin. Memorize: IDA = Low Fe, High TIBC, Low ferritin. ACD = Low Fe, Low TIBC, High ferritin."
+  },
+  {
+    n:28,
+    vignette:"A 28-year-old male with a history of a total gastrectomy (stomach removal) is at high risk for macrocytic anemia.",
+    labs:[],
+    stem:"This is primarily because the stomach is the site of production for:",
+    opts:["Erythropoietin (EPO)","Transferrin","Intrinsic Factor","Haptoglobin","Folic acid"],
+    answer:2,
+    explanation:"Intrinsic Factor (IF) is produced by gastric parietal cells. IF binds dietary Vitamin B12 and the B12-IF complex is absorbed in the terminal ileum. Without a stomach (gastrectomy) or with parietal cell destruction (pernicious anemia), IF is absent → B12 cannot be absorbed → B12 deficiency → impaired DNA synthesis → macrocytic anemia. EPO is produced by the kidney, not the stomach."
+  },
+  {
+    n:29,
+    vignette:"A patient's CBC reveals a variation in the shape of the red blood cells.",
+    labs:[],
+    stem:"Which technical term describes this finding?",
+    opts:["Anisocytosis","Poikilocytosis","Polychromasia","Hypochromia","Microcytosis"],
+    answer:1,
+    explanation:"Poikilocytosis = variation in RBC SHAPE (poikilo = varied). Anisocytosis = variation in RBC SIZE (aniso = unequal). This distinction is high-yield: Anisocytosis is quantified by RDW; Poikilocytosis is identified on peripheral blood smear by morphology. Polychromasia = bluish RBCs (reticulocytes). Hypochromia = pale RBCs (low Hgb content). Microcytosis = small RBCs (low MCV)."
+  },
+  {
+    n:30,
+    vignette:"You are evaluating the compensatory mechanisms in a patient with a Hemoglobin of 7.5 g/dL.",
+    labs:[],
+    stem:"Which of the following is a primary way the body maintains oxygen delivery to tissues in this state?",
+    opts:["Decreasing the heart rate to save energy","Decreasing the respiratory rate to prevent CO₂ loss","Increasing oxygen extraction from hemoglobin up to 60%","Decreasing stroke volume to prevent heart failure","Shifting red blood cells to the skin to cause pallor"],
+    answer:2,
+    explanation:"In anemia, the body compensates via: (1) Increased cardiac output (tachycardia + increased stroke volume — opposite of A and D), (2) Increased 2,3-DPG shifting the O₂-Hgb dissociation curve right — allowing greater O₂ unloading to tissues (extraction up to ~60%), (3) Increased EPO stimulating more RBC production, (4) Redistribution of blood flow away from skin (causing pallor — C is the mechanism of pallor, not compensation for O₂ delivery)."
+  }
+];
+
+let mode='all', activeQs=[], current=0, correct=0, wrong=0, answered=false, results=[];
+
+function selectMode(el, val){
+  document.querySelectorAll('.mode-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  mode=val;
+}
+
+function beginQuiz(){
+  let pool=[...QUESTIONS];
+  if(mode==='random20') pool=shuffle(pool).slice(0,20);
+  else if(mode==='random10') pool=shuffle(pool).slice(0,10);
+  activeQs=pool;
+  current=0;correct=0;wrong=0;answered=false;results=[];
+  document.getElementById('start-view').style.display='none';
+  document.getElementById('quiz-view').style.display='block';
+  document.getElementById('h-remain').textContent=activeQs.length;
+  renderQ();
+}
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+function renderQ(){
+  if(current>=activeQs.length){showResults();return;}
+  const q=activeQs[current];
+  answered=false;
+  const pct=Math.round((current/activeQs.length)*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('h-correct').textContent=correct;
+  document.getElementById('h-wrong').textContent=wrong;
+  document.getElementById('h-remain').textContent=activeQs.length-current;
+
+  const labsHTML=q.labs.length>0?`<div class="labs"><div class="labs-label">Labs</div>${q.labs.join('<br>')}</div>`:'';
+  const optsHTML=q.opts.map((o,i)=>`
+    <button class="opt" onclick="choose(${i})" data-idx="${i}">
+      <div class="opt-letter">${String.fromCharCode(65+i)}</div>
+      <div>${o}</div>
+    </button>`).join('');
+
+  document.getElementById('quiz-main').innerHTML=`
+    <div class="q-meta">
+      <span class="q-badge">Q${q.n}</span>
+      <span class="q-counter">${current+1} of ${activeQs.length}</span>
+    </div>
+    <div class="vignette">
+      <div class="vignette-text">${q.vignette}</div>
+      ${labsHTML}
+      <div class="stem">${q.stem}</div>
+    </div>
+    <div class="options" id="opts">${optsHTML}</div>
+    <div class="feedback" id="fb"></div>
+    <div class="nav">
+      <button class="skip-btn" onclick="skipQ()">Skip →</button>
+      <button class="btn" id="nxt-btn" onclick="nextQ()" disabled style="opacity:0.35">Next question →</button>
+    </div>`;
+}
+
+function choose(idx){
+  if(answered)return;
+  answered=true;
+  const q=activeQs[current];
+  const isCorrect=idx===q.answer;
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.answer)b.classList.add('correct');
+  });
+  if(!isCorrect){document.querySelectorAll('.opt')[idx].classList.add('wrong');wrong++;}
+  else{correct++;}
+  results.push({q,chosen:idx,isCorrect});
+  const fb=document.getElementById('fb');
+  fb.className='feedback show '+(isCorrect?'correct':'wrong');
+  fb.innerHTML=`<strong>${isCorrect?'Correct!':'Incorrect — '+String.fromCharCode(65+q.answer)+' is right.'}</strong><br><br>${q.explanation}`;
+  const nxt=document.getElementById('nxt-btn');
+  nxt.disabled=false;nxt.style.opacity='1';
+  document.getElementById('h-correct').textContent=correct;
+  document.getElementById('h-wrong').textContent=wrong;
+}
+
+function skipQ(){
+  results.push({q:activeQs[current],chosen:-1,isCorrect:false,skipped:true});
+  wrong++;
+  document.getElementById('h-wrong').textContent=wrong;
+  current++;renderQ();
+}
+
+function nextQ(){current++;renderQ();}
+
+function showResults(){
+  document.getElementById('quiz-view').style.display='none';
+  document.getElementById('results-view').style.display='block';
+  document.getElementById('prog').style.width='100%';
+  const total=activeQs.length;
+  const pct=Math.round((correct/total)*100);
+  const msg=pct>=90?'Outstanding clinical reasoning.':pct>=75?'Strong performance.':pct>=60?'Good foundation — keep reviewing.':'More study needed — review the explanations below.';
+  const wrongItems=results.filter(r=>!r.isCorrect);
+  const wrongHTML=wrongItems.length===0
+    ?`<div class="perfect-msg">Perfect score — no wrong answers!</div>`
+    :wrongItems.map(r=>`
+      <div class="wrong-item">
+        <div class="wrong-item-header">
+          <span class="wrong-tag">${r.skipped?'Skipped':'Wrong'}</span>
+          <span class="q-num-tag">Question ${r.q.n}</span>
+        </div>
+        <div class="wrong-stem">${r.q.stem}</div>
+        <div class="wrong-detail">
+          ${!r.skipped&&r.chosen>=0?`<span class="label">You chose</span><div class="chosen-text">${String.fromCharCode(65+r.chosen)}. ${r.q.opts[r.chosen]}</div>`:''}
+          <span class="label">Correct answer</span>
+          <div class="correct-text">${String.fromCharCode(65+r.q.answer)}. ${r.q.opts[r.q.answer]}</div>
+          <span class="label">Explanation</span>
+          <div>${r.q.explanation}</div>
+        </div>
+      </div>`).join('');
+
+  document.getElementById('results-main').innerHTML=`
+    <div class="results-hero">
+      <div style="font-size:13px;color:#6b6560;margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.08em">${msg}</div>
+      <div class="results-score">${pct}%</div>
+    </div>
+    <div class="results-grid">
+      <div class="results-stat"><div class="results-stat-val">${correct}</div><div class="results-stat-label">Correct</div></div>
+      <div class="results-stat"><div class="results-stat-val">${wrong}</div><div class="results-stat-label">Wrong</div></div>
+      <div class="results-stat"><div class="results-stat-val">${total}</div><div class="results-stat-label">Total</div></div>
+    </div>
+    ${wrongItems.length>0?`<div class="wrong-section-title">Review — your wrong answers</div>`:''}
+    ${wrongHTML}
+    <div class="results-actions">
+      <button class="btn" onclick="location.reload()">Take quiz again</button>
+      <button class="btn btn-outline" onclick="document.getElementById('results-view').style.display='none';document.getElementById('start-view').style.display='block'">Change mode</button>
+    </div>`;
+}
+</script>
+</body>
+</html>
